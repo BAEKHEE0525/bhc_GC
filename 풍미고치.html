@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#ffb000" />
+  <title>풍미고치</title>
+  <style>
+    :root {
+      --ink: #4b2508;
+      --cream: #fff4ce;
+      --yellow: #ffbd18;
+      --orange: #f47a15;
+      --red: #df3f23;
+      --green: #589c2c;
+      --blue: #4a91c6;
+      --pink: #ec7283;
+      --shadow: #8e430f;
+      --panel: rgba(255, 248, 220, .96);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      color: var(--ink);
+      font-family: ui-rounded, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 12%, rgba(255,255,255,.32) 0 2px, transparent 3px) 0 0/24px 24px,
+        linear-gradient(180deg, #ffc62c 0%, #ffad15 55%, #ef7816 100%);
+      overflow-x: hidden;
+    }
+
+    button, a { font: inherit; }
+    button { touch-action: manipulation; }
+
+    .app {
+      width: min(100%, 480px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before, .app::after {
+      content: "";
+      position: fixed;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      pointer-events: none;
+      filter: blur(1px);
+    }
+    .app::before { left: -160px; top: 13vh; }
+    .app::after { right: -170px; bottom: 8vh; }
+
+    .screen {
+      display: none;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+      animation: enter .35s ease both;
+    }
+    .screen.active { display: block; }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 5px 0 rgba(98,42,0,.34));
+    }
+    .brand h1 {
+      margin: 0;
+      color: #fff12a;
+      font-size: clamp(42px, 12vw, 64px);
+      line-height: .95;
+      letter-spacing: -5px;
+      font-weight: 1000;
+      text-shadow:
+        3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink),
+        7px 7px #bf4c0a;
+    }
+    .brand p {
+      display: inline-block;
+      margin: 12px 0 0;
+      padding: 7px 16px;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      color: #fff7c9;
+      background: #73320c;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 4px 0 rgba(75,37,8,.3);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 4px solid #fff9df;
+      outline: 3px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 0 10px 0 rgba(96,42,3,.28), inset 0 0 0 2px #f0c35e;
+      padding: 18px;
+    }
+
+    .intro-copy {
+      text-align: center;
+      margin: 0 0 15px;
+      font-size: 20px;
+      font-weight: 1000;
+    }
+    .intro-sub {
+      text-align: center;
+      margin: -7px 0 16px;
+      color: #805026;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .choice {
+      appearance: none;
+      border: 3px solid #dca33d;
+      background: #fff8d7;
+      border-radius: 18px;
+      padding: 10px 6px 12px;
+      color: var(--ink);
+      font-weight: 1000;
+      box-shadow: 0 5px 0 #bb7b22;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .choice:active { transform: translateY(3px); box-shadow: 0 2px 0 #bb7b22; }
+    .choice.selected {
+      border-color: var(--red);
+      background: #fff1a3;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #d74a1d, 0 0 0 4px rgba(255,255,255,.7);
+    }
+    .choice canvas {
+      width: 100%;
+      max-width: 88px;
+      aspect-ratio: 1;
+      image-rendering: pixelated;
+      display: block;
+      margin: 0 auto 5px;
+    }
+    .choice span { display: block; font-size: 16px; }
+    .choice small {
+      display: block;
+      margin-top: 4px;
+      color: #7a5731;
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .primary {
+      width: 100%;
+      min-height: 58px;
+      margin-top: 17px;
+      border: 3px solid var(--ink);
+      border-radius: 17px;
+      background: linear-gradient(#ffc62d, #f3920d);
+      color: #fffbe0;
+      font-size: 22px;
+      font-weight: 1000;
+      text-shadow: 0 2px var(--shadow);
+      box-shadow: 0 7px 0 #a9430a;
+      cursor: pointer;
+    }
+    .primary:active { transform: translateY(4px); box-shadow: 0 3px 0 #a9430a; }
+
+    .status {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 13px 15px;
+      background: rgba(255,248,220,.96);
+      border: 3px solid var(--ink);
+      border-radius: 19px;
+      box-shadow: 0 6px 0 rgba(96,42,3,.25);
+    }
+    .score {
+      white-space: nowrap;
+      font-weight: 1000;
+      font-size: 25px;
+    }
+    .score b { color: var(--red); font-size: 35px; }
+    .bar {
+      height: 18px;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #ffe29a;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.8);
+    }
+    .bar > i {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ed3e26, #ff8b15);
+      transition: width .28s cubic-bezier(.2,.8,.2,1);
+    }
+    .stage-label {
+      grid-column: 2;
+      margin-top: -8px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #7f5229;
+      text-align: right;
+    }
+
+    .device-wrap {
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin: 2px 0 14px;
+    }
+    .device {
+      width: min(78vw, 330px);
+      height: min(91vw, 385px);
+      max-height: 44dvh;
+      min-height: 330px;
+      border-radius: 47% 47% 42% 42% / 38% 38% 58% 58%;
+      background:
+        radial-gradient(circle at 34% 18%, rgba(255,255,255,.58) 0 5%, transparent 6%),
+        linear-gradient(135deg, #ffd44a, #ff9a0a 55%, #cf5708);
+      border: 5px solid var(--ink);
+      box-shadow: inset -12px -14px 0 rgba(151,57,5,.23), inset 10px 8px 0 rgba(255,255,255,.25), 0 12px 0 rgba(100,42,4,.28);
+      padding: 54px 28px 28px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .device::before {
+      content: "";
+      position: absolute;
+      left: 50%; top: -31px;
+      width: 42px; height: 42px;
+      border: 5px solid var(--ink);
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: #f6b21a;
+      box-shadow: inset 0 0 0 6px #fff1a1;
+    }
+    .crest {
+      position: absolute;
+      top: 18px;
+      font-size: 28px;
+      filter: drop-shadow(2px 3px 0 #7c2707);
+    }
+    .lcd {
+      width: 100%;
+      aspect-ratio: 1.25;
+      max-height: 230px;
+      border: 7px solid #762e0b;
+      border-radius: 13px;
+      background: #b9c996;
+      box-shadow: inset 0 0 0 5px #402706, 0 5px 0 rgba(255,255,255,.25);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .lcd::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(61,72,34,.06) 0 2px, transparent 2px 5px);
+    }
+    #petCanvas, #endCanvas {
+      width: 92%;
+      height: 92%;
+      image-rendering: pixelated;
+    }
+    .device-buttons {
+      margin-top: 20px;
+      display: flex;
+      gap: 18px;
+    }
+    .device-buttons i {
+      width: 34px; height: 34px;
+      border: 4px solid var(--ink);
+      background: #ffc326;
+      border-radius: 50%;
+      box-shadow: 0 5px 0 #a74309;
+    }
+
+    .bubble {
+      min-height: 48px;
+      margin: 8px auto 13px;
+      padding: 11px 15px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      background: #fff9dc;
+      text-align: center;
+      font-weight: 1000;
+      font-size: 14px;
+      box-shadow: 0 5px 0 rgba(96,42,3,.25);
+    }
+    .bubble.pop { animation: bubblePop .28s ease; }
+    @keyframes bubblePop { 50% { transform: scale(1.035); background: #fff1a6; } }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .action {
+      min-height: 112px;
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 4px;
+      color: white;
+      font-weight: 1000;
+      box-shadow: 0 6px 0 rgba(100,42,4,.4);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .action::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.24), transparent 45%);
+      pointer-events: none;
+    }
+    .action:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(100,42,4,.4); }
+    .action .icon { display: block; font-size: 31px; margin-bottom: 4px; }
+    .action .label { display: block; font-size: clamp(14px,4.2vw,19px); letter-spacing: -1px; }
+    .action small { display: block; margin-top: 5px; font-size: 12px; }
+    .water { background: linear-gradient(#6eb8e4, #3278b2); }
+    .kind { background: linear-gradient(#f398a5, #dc596e); }
+    .fertilizer { background: linear-gradient(#86bd4b, #4c8b2e); }
+
+    .plus-one {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      font-size: 26px;
+      font-weight: 1000;
+      color: #fff;
+      text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink);
+      animation: floatUp .75s ease-out forwards;
+    }
+    @keyframes floatUp { to { transform: translateY(-68px) scale(1.25); opacity: 0; } }
+
+    .spark {
+      position: fixed;
+      z-index: 19;
+      pointer-events: none;
+      width: 8px; height: 8px;
+      background: #fff3a1;
+      border: 2px solid #7e3108;
+      animation: burst .55s ease-out forwards;
+    }
+    @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(.1); opacity: 0; } }
+
+    .end-card {
+      text-align: center;
+      padding: 20px 16px 18px;
+    }
+    .end-title {
+      margin: 0;
+      font-size: clamp(42px, 12vw, 60px);
+      line-height: 1;
+      color: #fff122;
+      font-weight: 1000;
+      text-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink), 6px 6px #c14b0d;
+    }
+    .end-score {
+      display: inline-block;
+      margin: 14px 0 13px;
+      padding: 8px 25px;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      background: #70300b;
+      color: white;
+      font-size: 26px;
+      font-weight: 1000;
+    }
+    .end-device {
+      width: min(74vw, 315px);
+      margin: 0 auto;
+      border: 5px solid var(--ink);
+      border-radius: 35px;
+      background: linear-gradient(#ffd44a, #ef7812);
+      padding: 15px;
+      box-shadow: 0 10px 0 rgba(96,42,3,.3), inset 0 0 0 4px rgba(255,255,255,.25);
+    }
+    .end-lcd {
+      aspect-ratio: 1.18;
+      background: #b9c996;
+      border: 7px solid #762e0b;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .end-message {
+      margin: 14px 0 0;
+      font-weight: 1000;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .coupon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 66px;
+      margin-top: 17px;
+      padding: 10px 14px;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      background: linear-gradient(#ffbe22, #ef780c);
+      color: #fffce5;
+      text-decoration: none;
+      font-size: clamp(20px, 6vw, 28px);
+      font-weight: 1000;
+      text-shadow: 0 3px #9a3908;
+      box-shadow: 0 8px 0 #9e3c08;
+    }
+    .coupon:active { transform: translateY(5px); box-shadow: 0 3px 0 #9e3c08; }
+    .restart {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #713811;
+      font-weight: 900;
+      text-decoration: underline;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    .confetti {
+      position: fixed;
+      top: -14px;
+      width: 10px;
+      height: 16px;
+      z-index: 30;
+      pointer-events: none;
+      animation: confettiFall var(--dur) linear forwards;
+    }
+    @keyframes confettiFall {
+      to { transform: translate(var(--drift), 110dvh) rotate(720deg); opacity: .8; }
+    }
+
+    .shake { animation: shake .28s ease; }
+    @keyframes shake { 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
+
+    @media (max-height: 720px) {
+      .brand h1 { font-size: 42px; }
+      .brand p { margin-top: 8px; padding: 5px 13px; }
+      .device { min-height: 270px; height: 330px; padding-top: 42px; }
+      .device-buttons { margin-top: 12px; }
+      .action { min-height: 96px; }
+      .bubble { margin: 6px auto 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="selectScreen" class="screen active" aria-labelledby="titleSelect">
+      <div class="brand">
+        <h1 id="titleSelect">풍미고치</h1>
+        <p>고추후라이드 치킨 키우기</p>
+      </div>
+      <div class="panel">
+        <h2 class="intro-copy">처음 재료를 선택하세요</h2>
+        <p class="intro-sub">어떤 재료든 정성껏 키우면 바삭한 고추치킨이 돼요.</p>
+        <div class="choices" role="radiogroup" aria-label="시작 캐릭터 선택">
+          <button class="choice selected" type="button" data-character="pepper" role="radio" aria-checked="true">
+            <canvas width="64" height="64" data-preview="pepper"></canvas>
+            <span>고추</span><small>매콤한<br>열정파</small>
+          </button>
+          <button class="choice" type="button" data-character="onion" role="radio" aria-checked="false">
+            <canvas width="64" height="64" data-preview="onion"></canvas>
+            <span>양파</span><small>달콤한<br>다정파</small>
+          </button>
+          <button class="choice" type="button" data-character="scallion" role="radio" aria-checked="false">
+            <canvas width="64" height="64" data-preview="scallion"></canvas>
+            <span>대파</span><small>알싸한<br>씩씩파</small>
+          </button>
+        </div>
+        <button id="startBtn" class="primary" type="button">이 캐릭터로 키우기</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen" aria-label="풍미고치 육성 화면">
+      <div class="brand">
+        <h1>풍미고치</h1>
+        <p id="companionName">고추와 함께 키우는 중</p>
+      </div>
+
+      <div class="status">
+        <div class="score"><b id="scoreNow">0</b> / 30</div>
+        <div class="bar" aria-label="성장 진행률"><i id="progressFill"></i></div>
+        <div id="stageLabel" class="stage-label">새싹 단계 · 10포인트까지</div>
+      </div>
+
+      <div class="device-wrap">
+        <div id="device" class="device">
+          <div class="crest">🌶️</div>
+          <div class="lcd"><canvas id="petCanvas" width="128" height="104" aria-label="풍미고치 캐릭터"></canvas></div>
+          <div class="device-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <div id="message" class="bubble" aria-live="polite">세 가지 버튼으로 풍미 포인트를 모아주세요!</div>
+
+      <div class="actions" aria-label="돌보기 행동">
+        <button class="action water" type="button" data-action="water">
+          <span class="icon">💧</span><span class="label">물 주기</span><small>+1 포인트</small>
+        </button>
+        <button class="action kind" type="button" data-action="kind">
+          <span class="icon">💬</span><span class="label">예쁜 말</span><small>+1 포인트</small>
+        </button>
+        <button class="action fertilizer" type="button" data-action="fertilizer">
+          <span class="icon">🌱</span><span class="label">비료 주기</span><small>+1 포인트</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen" aria-label="성장 완료 화면">
+      <div class="panel end-card">
+        <h1 class="end-title">성장 완료!</h1>
+        <div class="end-score">⭐ 30 / 30 ⭐</div>
+        <div class="end-device">
+          <div class="end-lcd"><canvas id="endCanvas" width="128" height="108" aria-label="완성된 고추후라이드 치킨"></canvas></div>
+        </div>
+        <p id="endMessage" class="end-message">정성껏 키운 풍미고치가<br>바삭한 고추후라이드 치킨이 됐어요!</p>
+        <a id="couponBtn" class="coupon" href="#" target="_blank" rel="noopener">🎟️ 커링클 쿠폰 다운로드</a>
+        <button id="restartBtn" class="restart" type="button">처음부터 다시 키우기</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const MAX_SCORE = 30;
+      const APP_LINKS = {
+        android: 'https://play.google.com/store/apps/details?id=com.foodtechkorea.bhc&hl=ko',
+        ios: 'https://apps.apple.com/kr/app/bhc-%EC%B9%98%ED%82%A8-tasty-crispy-juicy/id6740256361',
+        fallback: 'https://www.bhc.co.kr/'
+      };
+
+      const screens = {
+        select: document.getElementById('selectScreen'),
+        game: document.getElementById('gameScreen'),
+        end: document.getElementById('endScreen')
+      };
+      const scoreNow = document.getElementById('scoreNow');
+      const progressFill = document.getElementById('progressFill');
+      const stageLabel = document.getElementById('stageLabel');
+      const message = document.getElementById('message');
+      const petCanvas = document.getElementById('petCanvas');
+      const endCanvas = document.getElementById('endCanvas');
+      const device = document.getElementById('device');
+      const companionName = document.getElementById('companionName');
+      const couponBtn = document.getElementById('couponBtn');
+
+      let selected = 'pepper';
+      let score = 0;
+      let ended = false;
+      let audioCtx = null;
+
+      const names = { pepper: '고추', onion: '양파', scallion: '대파' };
+      const actionMessages = {
+        water: ['촉촉해서 기분이 좋아요!', '쑥쑥 자랄 힘이 생겼어요!', '맑은 물 한 모금, 풍미 +1!'],
+        kind: ['“정말 멋지게 자라고 있어!”', '예쁜 말에 볼이 발그레해졌어요!', '칭찬을 먹고 마음도 쑥쑥!'],
+        fertilizer: ['영양이 듬뿍 들어왔어요!', '바삭해질 준비 완료!', '풍미 가득 비료를 냠냠!']
+      };
+
+      function switchScreen(name) {
+        Object.values(screens).forEach(el => el.classList.remove('active'));
+        screens[name].classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function pixel(ctx, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      function outlineRect(ctx, x, y, w, h, color, outline = '#3d2208', t = 3) {
+        pixel(ctx, x - t, y - t, w + t * 2, h + t * 2, outline);
+        pixel(ctx, x, y, w, h, color);
+      }
+
+      function eye(ctx, x, y) {
+        pixel(ctx, x, y, 4, 5, '#3a210c');
+        pixel(ctx, x + 1, y, 1, 1, '#fff9d9');
+      }
+
+      function face(ctx, x, y, scale = 1) {
+        eye(ctx, x, y);
+        eye(ctx, x + 18 * scale, y);
+        pixel(ctx, x + 9 * scale, y + 8 * scale, 5 * scale, 2 * scale, '#a83b20');
+      }
+
+      function clearCanvas(canvas, color = '#b9c996') {
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let y = 0; y < canvas.height; y += 8) {
+          for (let x = (y / 8) % 2 ? 4 : 0; x < canvas.width; x += 8) {
+            pixel(ctx, x, y, 2, 2, 'rgba(64,77,38,.08)');
+          }
+        }
+        return ctx;
+      }
+
+      function sparkle(ctx, x, y, color = '#fff6a1') {
+        pixel(ctx, x + 3, y, 2, 8, color);
+        pixel(ctx, x, y + 3, 8, 2, color);
+        pixel(ctx, x + 3, y + 3, 2, 2, '#fff');
+      }
+
+      function drawPepper(ctx, cx, cy, s = 1) {
+        const dark = '#842411', red = '#df3d22', light = '#f56a2b', green = '#397b25';
+        pixel(ctx, cx - 13*s, cy - 19*s, 18*s, 30*s, dark);
+        pixel(ctx, cx - 16*s, cy - 15*s, 19*s, 25*s, red);
+        pixel(ctx, cx - 12*s, cy - 18*s, 11*s, 28*s, light);
+        pixel(ctx, cx - 5*s, cy + 7*s, 8*s, 10*s, red);
+        pixel(ctx, cx - 1*s, cy - 25*s, 6*s, 9*s, dark);
+        pixel(ctx, cx, cy - 27*s, 12*s, 6*s, green);
+        pixel(ctx, cx + 8*s, cy - 30*s, 5*s, 8*s, green);
+        face(ctx, cx - 10*s, cy - 7*s, s);
+        pixel(ctx, cx - 15*s, cy + 16*s, 5*s, 3*s, dark);
+        pixel(ctx, cx, cy + 16*s, 5*s, 3*s, dark);
+      }
+
+      function drawOnion(ctx, cx, cy, s = 1) {
+        const dark = '#8b5a22', cream = '#f9e1a4', light = '#fff1c5', gold = '#d9a13f', green = '#4e8a31';
+        pixel(ctx, cx - 18*s, cy - 15*s, 36*s, 27*s, dark);
+        pixel(ctx, cx - 16*s, cy - 18*s, 32*s, 30*s, gold);
+        pixel(ctx, cx - 13*s, cy - 20*s, 26*s, 33*s, cream);
+        pixel(ctx, cx - 9*s, cy - 18*s, 14*s, 29*s, light);
+        pixel(ctx, cx - 5*s, cy - 28*s, 5*s, 10*s, green);
+        pixel(ctx, cx, cy - 31*s, 5*s, 13*s, green);
+        face(ctx, cx - 10*s, cy - 5*s, s);
+        pixel(ctx, cx - 12*s, cy + 13*s, 6*s, 3*s, dark);
+        pixel(ctx, cx + 6*s, cy + 13*s, 6*s, 3*s, dark);
+      }
+
+      function drawScallion(ctx, cx, cy, s = 1) {
+        const dark = '#31551f', white = '#f7edc2', shade = '#d9c78e', green = '#4d9b32', light = '#76bb3c';
+        pixel(ctx, cx - 12*s, cy - 10*s, 24*s, 27*s, dark);
+        pixel(ctx, cx - 10*s, cy - 13*s, 20*s, 30*s, white);
+        pixel(ctx, cx - 8*s, cy - 9*s, 7*s, 24*s, shade);
+        pixel(ctx, cx - 8*s, cy - 31*s, 7*s, 19*s, dark);
+        pixel(ctx, cx - 6*s, cy - 33*s, 6*s, 22*s, green);
+        pixel(ctx, cx + 1*s, cy - 35*s, 7*s, 24*s, green);
+        pixel(ctx, cx + 7*s, cy - 29*s, 6*s, 19*s, light);
+        face(ctx, cx - 8*s, cy - 4*s, .8*s);
+        pixel(ctx, cx - 9*s, cy + 17*s, 5*s, 3*s, dark);
+        pixel(ctx, cx + 4*s, cy + 17*s, 5*s, 3*s, dark);
+      }
+
+      function drawStarter(canvas, type) {
+        const ctx = clearCanvas(canvas, '#fff4c5');
+        pixel(ctx, 10, 50, 44, 5, '#d4b36c');
+        pixel(ctx, 15, 55, 34, 3, '#aa8747');
+        if (type === 'pepper') drawPepper(ctx, 34, 34, 1);
+        if (type === 'onion') drawOnion(ctx, 32, 36, 1);
+        if (type === 'scallion') drawScallion(ctx, 32, 38, 1);
+        sparkle(ctx, 7, 10); sparkle(ctx, 51, 17, '#ffd34b');
+      }
+
+      function drawEgg(ctx, type) {
+        pixel(ctx, 22, 78, 84, 8, '#97743b');
+        pixel(ctx, 29, 70, 69, 9, '#c39c50');
+        const shell = type === 'pepper' ? '#ffe5b3' : type === 'onion' ? '#fff0c7' : '#e6efbc';
+        outlineRect(ctx, 45, 32, 38, 42, shell, '#56300b', 4);
+        pixel(ctx, 50, 27, 28, 8, shell);
+        pixel(ctx, 55, 23, 18, 7, shell);
+        const spot = type === 'pepper' ? '#e34b28' : type === 'onion' ? '#d9a14b' : '#5e9b3c';
+        pixel(ctx, 51, 42, 8, 8, spot); pixel(ctx, 70, 54, 7, 7, spot); pixel(ctx, 57, 66, 6, 6, spot);
+        sparkle(ctx, 25, 22); sparkle(ctx, 95, 30);
+      }
+
+      function drawBaby(ctx, type) {
+        const base = type === 'pepper' ? '#df3d22' : type === 'onion' ? '#efd494' : '#e8e7ae';
+        const accent = type === 'pepper' ? '#ff6d2f' : type === 'onion' ? '#fff1c5' : '#72ab3f';
+        outlineRect(ctx, 45, 40, 40, 38, base, '#48260b', 4);
+        pixel(ctx, 50, 35, 30, 8, base);
+        pixel(ctx, 53, 43, 11, 29, accent);
+        pixel(ctx, 35, 54, 10, 16, '#48260b'); pixel(ctx, 38, 55, 8, 13, base);
+        pixel(ctx, 85, 54, 10, 16, '#48260b'); pixel(ctx, 84, 55, 8, 13, base);
+        face(ctx, 52, 52, 1);
+        if (type === 'pepper') { pixel(ctx, 59, 27, 5, 12, '#3c7d28'); pixel(ctx, 63, 25, 15, 6, '#4b9830'); }
+        if (type === 'onion') { pixel(ctx, 59, 27, 4, 12, '#4f8e31'); pixel(ctx, 64, 25, 5, 14, '#4f8e31'); }
+        if (type === 'scallion') { pixel(ctx, 55, 20, 7, 22, '#4f9630'); pixel(ctx, 66, 16, 7, 27, '#68ad3a'); }
+        pixel(ctx, 51, 78, 8, 5, '#48260b'); pixel(ctx, 72, 78, 8, 5, '#48260b');
+        sparkle(ctx, 22, 28); sparkle(ctx, 98, 40, '#ffd34b');
+      }
+
+      function drawTeen(ctx, type) {
+        const body = type === 'pepper' ? '#e64d23' : type === 'onion' ? '#edc985' : '#e1e5a5';
+        outlineRect(ctx, 36, 34, 57, 48, body, '#432509', 5);
+        pixel(ctx, 43, 27, 43, 10, body);
+        pixel(ctx, 47, 40, 15, 35, type === 'pepper' ? '#ff7a32' : '#fff0b5');
+        pixel(ctx, 25, 49, 14, 20, '#432509'); pixel(ctx, 28, 51, 12, 16, body);
+        pixel(ctx, 91, 49, 14, 20, '#432509'); pixel(ctx, 90, 51, 12, 16, body);
+        face(ctx, 49, 50, 1.15);
+        pixel(ctx, 48, 82, 11, 6, '#432509'); pixel(ctx, 72, 82, 11, 6, '#432509');
+        // chili crown: all paths now converge toward spicy chicken
+        pixel(ctx, 55, 19, 6, 12, '#3e7d27'); pixel(ctx, 61, 15, 24, 7, '#3e7d27');
+        pixel(ctx, 69, 12, 8, 13, '#d9361e'); pixel(ctx, 62, 16, 19, 8, '#f05624');
+        sparkle(ctx, 18, 22); sparkle(ctx, 102, 26); sparkle(ctx, 102, 74, '#ffd34b');
+      }
+
+      function drawChicken(ctx) {
+        // ground/nest
+        pixel(ctx, 11, 88, 106, 8, '#96713b');
+        pixel(ctx, 18, 82, 92, 8, '#c79a49');
+        // legs and wings silhouette
+        pixel(ctx, 24, 55, 24, 29, '#4b2709');
+        pixel(ctx, 81, 55, 24, 29, '#4b2709');
+        pixel(ctx, 31, 58, 19, 23, '#db6d12');
+        pixel(ctx, 79, 58, 19, 23, '#db6d12');
+        // crispy body
+        pixel(ctx, 38, 35, 54, 48, '#4b2709');
+        pixel(ctx, 34, 47, 62, 30, '#4b2709');
+        pixel(ctx, 43, 31, 43, 53, '#d86a12');
+        pixel(ctx, 37, 48, 56, 28, '#e98616');
+        pixel(ctx, 46, 36, 35, 44, '#f19d20');
+        // crumb texture
+        const crumbs = [[42,44],[53,37],[70,41],[82,50],[49,59],[62,53],[75,63],[54,72],[84,72],[34,64]];
+        crumbs.forEach(([x,y],i)=>pixel(ctx,x,y,5,4,i%2?'#ffbf38':'#b54b0b'));
+        // face
+        eye(ctx, 52, 54); eye(ctx, 75, 54); pixel(ctx, 64, 64, 6, 3, '#a43b20');
+        pixel(ctx, 45, 61, 5, 3, '#ee5b43'); pixel(ctx, 84, 61, 5, 3, '#ee5b43');
+        // chili garnish
+        pixel(ctx, 55, 23, 6, 13, '#3d7f27');
+        pixel(ctx, 59, 18, 26, 7, '#3d7f27');
+        pixel(ctx, 67, 17, 18, 8, '#d62f1d');
+        pixel(ctx, 60, 22, 23, 8, '#f14e24');
+        // extra peppers
+        pixel(ctx, 18, 74, 21, 6, '#4b2709'); pixel(ctx, 20, 70, 20, 7, '#df3c21');
+        pixel(ctx, 89, 77, 22, 6, '#4b2709'); pixel(ctx, 87, 72, 22, 7, '#df3c21');
+        sparkle(ctx, 17, 22); sparkle(ctx, 99, 24); sparkle(ctx, 108, 57, '#ffd34b');
+      }
+
+      function currentStage() {
+        if (score >= 30) return 3;
+        if (score >= 20) return 2;
+        if (score >= 10) return 1;
+        return 0;
+      }
+
+      function drawPet() {
+        const ctx = clearCanvas(petCanvas);
+        const stage = currentStage();
+        if (stage === 0) drawEgg(ctx, selected);
+        else if (stage === 1) drawBaby(ctx, selected);
+        else if (stage === 2) drawTeen(ctx, selected);
+        else drawChicken(ctx);
+      }
+
+      function drawEnding() {
+        const ctx = clearCanvas(endCanvas);
+        drawChicken(ctx);
+        sparkle(ctx, 8, 14, '#fff'); sparkle(ctx, 113, 12, '#fff');
+      }
+
+      function updateUI() {
+        scoreNow.textContent = score;
+        progressFill.style.width = `${(score / MAX_SCORE) * 100}%`;
+        const stage = currentStage();
+        const labels = [
+          `알 단계 · ${10-score}포인트 후 부화`,
+          `꼬마 단계 · ${20-score}포인트 후 성장`,
+          `고추치킨 준비 단계 · ${30-score}포인트 남음`,
+          '고추후라이드 치킨 완성!'
+        ];
+        stageLabel.textContent = labels[stage];
+        drawPet();
+      }
+
+      function setupAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx?.state === 'suspended') audioCtx.resume();
+      }
+
+      function tone(action, growth = false) {
+        setupAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freqs = action === 'water' ? [520, 660] : action === 'kind' ? [700, 880] : [390, 520];
+        const play = (freq, at, dur, type='square', gain=.045) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, at);
+          g.gain.setValueAtTime(gain, at);
+          g.gain.exponentialRampToValueAtTime(.001, at + dur);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(at); osc.stop(at + dur);
+        };
+        freqs.forEach((f,i)=>play(f, now + i*.07, .12, 'square'));
+        if (growth) [660,820,1020].forEach((f,i)=>play(f, now+.18+i*.1, .22, 'triangle', .06));
+      }
+
+      function spawnFeedback(button, icon) {
+        const r = button.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + 20;
+        const plus = document.createElement('div');
+        plus.className = 'plus-one';
+        plus.textContent = `${icon} +1`;
+        plus.style.left = `${x - 28}px`;
+        plus.style.top = `${y}px`;
+        document.body.appendChild(plus);
+        plus.addEventListener('animationend', () => plus.remove());
+        for (let i=0;i<7;i++) {
+          const s = document.createElement('i');
+          s.className = 'spark';
+          s.style.left = `${x}px`;
+          s.style.top = `${y+10}px`;
+          const angle = (Math.PI*2*i)/7;
+          s.style.setProperty('--dx', `${Math.cos(angle)*(25+Math.random()*30)}px`);
+          s.style.setProperty('--dy', `${Math.sin(angle)*(25+Math.random()*30)}px`);
+          document.body.appendChild(s);
+          s.addEventListener('animationend', () => s.remove());
+        }
+      }
+
+      function celebrate() {
+        const colors = ['#ef3b24','#ffd12d','#5bbf4c','#4b8bd7','#f17baa','#fff3c3'];
+        for (let i=0;i<70;i++) {
+          const c = document.createElement('i');
+          c.className = 'confetti';
+          c.style.left = `${Math.random()*100}vw`;
+          c.style.background = colors[i % colors.length];
+          c.style.setProperty('--dur', `${2.2 + Math.random()*2}s`);
+          c.style.setProperty('--drift', `${-80 + Math.random()*160}px`);
+          c.style.animationDelay = `${Math.random()*.6}s`;
+          document.body.appendChild(c);
+          c.addEventListener('animationend', () => c.remove());
+        }
+      }
+
+      function finishGame() {
+        ended = true;
+        drawEnding();
+        document.getElementById('endMessage').innerHTML = `${names[selected]}에서 시작한 풍미고치가<br>바삭한 고추후라이드 치킨이 됐어요!`;
+        switchScreen('end');
+        tone('kind', true);
+        celebrate();
+        if (navigator.vibrate) navigator.vibrate([80,40,80,40,180]);
+      }
+
+      function care(action, button) {
+        if (ended || score >= MAX_SCORE) return;
+        const oldStage = currentStage();
+        score += 1;
+        const newStage = currentStage();
+        const icon = action === 'water' ? '💧' : action === 'kind' ? '💗' : '🌱';
+        spawnFeedback(button, icon);
+        const pool = actionMessages[action];
+        message.textContent = pool[Math.floor(Math.random()*pool.length)];
+        message.classList.remove('pop'); void message.offsetWidth; message.classList.add('pop');
+        device.classList.remove('shake'); void device.offsetWidth; device.classList.add('shake');
+        tone(action, newStage > oldStage);
+        if (navigator.vibrate) navigator.vibrate(newStage > oldStage ? [35,35,80] : 25);
+        updateUI();
+        if (newStage > oldStage && score < MAX_SCORE) {
+          setTimeout(() => {
+            message.textContent = newStage === 1 ? '알이 부화했어요! 꼬마 풍미고치 등장!' : '더 씩씩한 고추치킨 준비 단계로 성장했어요!';
+          }, 250);
+        }
+        if (score >= MAX_SCORE) setTimeout(finishGame, 650);
+      }
+
+      function appStoreLink() {
+        const ua = navigator.userAgent || '';
+        if (/android/i.test(ua)) return APP_LINKS.android;
+        if (/iPad|iPhone|iPod/.test(ua)) return APP_LINKS.ios;
+        return APP_LINKS.fallback;
+      }
+
+      document.querySelectorAll('[data-preview]').forEach(canvas => drawStarter(canvas, canvas.dataset.preview));
+
+      document.querySelectorAll('.choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selected = btn.dataset.character;
+          document.querySelectorAll('.choice').forEach(other => {
+            const active = other === btn;
+            other.classList.toggle('selected', active);
+            other.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+          tone('kind');
+        });
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        score = 0;
+        ended = false;
+        companionName.textContent = `${names[selected]}와 함께 키우는 중`;
+        message.textContent = '세 가지 버튼으로 풍미 포인트를 모아주세요!';
+        updateUI();
+        switchScreen('game');
+        tone('fertilizer');
+      });
+
+      document.querySelectorAll('.action').forEach(button => {
+        button.addEventListener('click', () => care(button.dataset.action, button));
+      });
+
+      couponBtn.addEventListener('click', () => {
+        couponBtn.href = appStoreLink();
+      });
+      couponBtn.href = appStoreLink();
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        score = 0;
+        ended = false;
+        switchScreen('select');
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
